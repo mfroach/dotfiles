@@ -1,0 +1,69 @@
+(setq custom-file (expand-file-name "custom.el" user-emacs-directory))
+(when (and custom-file
+           (file-exists-p custom-file))
+  (load custom-file nil :nomessage))
+
+(load "~/.config/crafted-emacs/modules/crafted-init-config")
+
+;; Add package definitions for completion packages
+;; to `package-selected-packages'.
+(require 'crafted-completion-packages)
+(require 'crafted-ui-packages)
+(require 'crafted-ide-packages)
+
+(add-to-list 'package-selected-packages 'ef-themes)
+(add-to-list 'package-selected-packages 'magit)
+(add-to-list 'package-selected-packages 'mood-line)
+(add-to-list 'package-selected-packages 'minions)
+
+;; Install the packages
+(package-install-selected-packages :noconfirm)
+
+;; configs
+(require 'crafted-completion-config)
+(require 'crafted-org-config)
+(require 'crafted-ide-config)
+
+;; Some configurations that don't require packages to be installed
+(require 'crafted-defaults-config)
+(require 'crafted-startup-config)
+
+(use-package minions
+  :config
+  (minions-mode))
+
+(add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
+(require 'my-modeline)
+
+(use-package ef-themes
+  :ensure t
+  :init
+  ;; This makes the Modus commands listed below consider only the Ef
+  ;; themes.  For an alternative that includes Modus and all
+  ;; derivative themes (like Ef), enable the
+  ;; `modus-themes-include-derivatives-mode' instead.  The manual of
+  ;; the Ef themes has a section that explains all the possibilities:
+  ;;
+  ;; - Evaluate `(info "(ef-themes) Working with other Modus themes or taking over Modus")'
+  ;; - Visit <https://protesilaos.com/emacs/ef-themes#h:6585235a-5219-4f78-9dd5-6a64d87d1b6e>
+  (ef-themes-take-over-modus-themes-mode 1)
+  :bind
+  (("<f5>" . modus-themes-rotate)
+   ("C-<f5>" . modus-themes-select)
+   ("M-<f5>" . modus-themes-load-random))
+  :config
+  ;; All customisations here.
+  (setq modus-themes-mixed-fonts t)
+  (setq modus-themes-italic-constructs t)
+
+  ;; Finally, load your theme of choice (or a random one with
+  ;; `modus-themes-load-random', `modus-themes-load-random-dark',
+  ;; `modus-themes-load-random-light').
+  (modus-themes-load-theme 'ef-dark))
+
+;;; disable weird file control toolbar icons
+(tool-bar-mode -1)
+
+;;; _
+(provide 'init)
+;;; init.el ends here
