@@ -11,6 +11,10 @@
 (require 'crafted-ui-packages)
 (require 'crafted-ide-packages)
 
+;; disable startup, pick scratch buffer
+(setq inhibit-startup-screen t
+      initial-buffer-choice (lambda () (get-buffer-create "*scratch*")))
+
 (add-to-list 'package-selected-packages 'ef-themes)
 (add-to-list 'package-selected-packages 'magit)
 (add-to-list 'package-selected-packages 'mood-line)
@@ -27,6 +31,18 @@
 ;; Some configurations that don't require packages to be installed
 (require 'crafted-defaults-config)
 (require 'crafted-startup-config)
+
+(add-to-list 'display-buffer-alist
+             '("\\*Warnings\\*"
+               (display-buffer-no-window)
+               (allow-no-window . t)))
+(add-hook 'emacs-startup-hook
+          (lambda ()
+            (setq display-buffer-alist
+                  (delete '("\\*Warnings\\*"
+                            (display-buffer-no-window)
+                            (allow-no-window . t))
+                          display-buffer-alist))))
 
 (use-package minions
   :config
