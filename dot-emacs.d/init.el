@@ -32,13 +32,17 @@
 (add-to-list 'package-selected-packages 'minions)
 (add-to-list 'package-selected-packages 'doric-themes)
 (add-to-list 'package-selected-packages 'elpy)
+(add-to-list 'package-selected-packages 'dired-sidebar)
+(add-to-list 'package-selected-packages 'yascroll)
+(add-to-list 'package-selected-packages 'go-mode)
 ;; Install the packages
-(package-install-selected-packages :noconfirm)
+(package-install-selected-packages)
 
 ;; configs
 (require 'crafted-completion-config)
 (require 'crafted-org-config)
 (require 'crafted-ide-config)
+(crafted-ide-eglot-auto-ensure-all)
 
 ;; Some configurations that don't require packages to be installed
 (require 'crafted-defaults-config)
@@ -60,6 +64,24 @@
   :config
   (minions-mode))
 
+(use-package dired-sidebar
+  :custom
+  (dired-sidebar-display-alist '((side . right) (slot . -1)))
+  :bind (("C-c d" . dired-sidebar-toggle-sidebar)))
+
+(use-package yascroll
+  :custom
+  (yascroll:scroll-bar '(right-fringe))
+  :config
+  (scroll-bar-mode -1)
+  (global-yascroll-bar-mode 1))
+
+(defun my-yascroll-match-modeline-background ()
+  (let ((background (face-background 'mode-line nil t)))
+    (set-face-attribute 'yascroll:thumb-fringe nil
+                        :background background
+                        :foreground background)))
+
 (use-package doric-themes
   :ensure
   :demand
@@ -68,6 +90,10 @@
         doric-themes-to-rotate doric-themes-collection)
 
   (doric-themes-select 'doric-dark))
+
+(my-yascroll-match-modeline-background)
+(add-hook 'doric-themes-after-load-theme-hook
+          #'my-yascroll-match-modeline-background)
 
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 (require 'my-modeline)
