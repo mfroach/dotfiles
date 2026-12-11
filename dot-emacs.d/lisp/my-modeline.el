@@ -19,10 +19,14 @@
         ((mood-line-segment-checker)         . "  ")
         ((mood-line-segment-process)         . " "))))
 
-(set-face-attribute 'mode-line nil
-                    :box '(:line-width 6 :color "#21242b"))
-(set-face-attribute 'mode-line-inactive nil
-                    :box '(:line-width 6 :color "#1c1f24"))
+(defun my-modeline-set-box-padding ()
+  (dolist (face '(mode-line mode-line-inactive))
+    (set-face-attribute face nil
+                        :box `(:line-width 6
+                               :color ,(face-background face nil t)))))
+
+(my-modeline-set-box-padding)
+(add-hook 'after-load-theme-hook #'my-modeline-set-box-padding)
 (set-face-attribute 'mood-line-buffer-name nil :weight 'bold)
 
 (mood-line-mode 1)

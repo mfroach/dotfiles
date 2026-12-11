@@ -5,21 +5,33 @@
 
 (load "~/.config/crafted-emacs/modules/crafted-init-config")
 
+;;; Org Mode
+(add-to-list 'load-path (expand-file-name "~/git/org-mode/lisp"))
+(add-to-list 'auto-mode-alist '("\\.org\\(\\|_archive\\(_20[0-9][0-9]\\)?\\)$" . org-mode))
+(require 'org)
+
+;; Standard org key bindings
+(global-set-key "\C-cl" 'org-store-link)
+(global-set-key "\C-ca" 'org-agenda)
+(global-set-key "\C-cb" 'org-iswitchb)
+(global-set-key "\C-c " 'org-table-blank-field)
+
+;; disable startup, pick scratch buffer
+(setq inhibit-startup-screen t
+      initial-buffer-choice (lambda () (get-buffer-create "*scratch*")))
+
 ;; Add package definitions for completion packages
 ;; to `package-selected-packages'.
 (require 'crafted-completion-packages)
 (require 'crafted-ui-packages)
 (require 'crafted-ide-packages)
 
-;; disable startup, pick scratch buffer
-(setq inhibit-startup-screen t
-      initial-buffer-choice (lambda () (get-buffer-create "*scratch*")))
-
-(add-to-list 'package-selected-packages 'ef-themes)
+;(add-to-list 'package-selected-packages 'ef-themes)
 (add-to-list 'package-selected-packages 'magit)
 (add-to-list 'package-selected-packages 'mood-line)
 (add-to-list 'package-selected-packages 'minions)
-
+(add-to-list 'package-selected-packages 'doric-themes)
+(add-to-list 'package-selected-packages 'elpy)
 ;; Install the packages
 (package-install-selected-packages :noconfirm)
 
@@ -48,34 +60,43 @@
   :config
   (minions-mode))
 
+(use-package doric-themes
+  :ensure
+  :demand
+  :config
+  (setq doric-themes-to-toggle '(doric-light doric-dark)
+        doric-themes-to-rotate doric-themes-collection)
+
+  (doric-themes-select 'doric-dark))
+
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 (require 'my-modeline)
 
-(use-package ef-themes
-  :ensure t
-  :init
-  ;; This makes the Modus commands listed below consider only the Ef
-  ;; themes.  For an alternative that includes Modus and all
-  ;; derivative themes (like Ef), enable the
-  ;; `modus-themes-include-derivatives-mode' instead.  The manual of
-  ;; the Ef themes has a section that explains all the possibilities:
-  ;;
-  ;; - Evaluate `(info "(ef-themes) Working with other Modus themes or taking over Modus")'
-  ;; - Visit <https://protesilaos.com/emacs/ef-themes#h:6585235a-5219-4f78-9dd5-6a64d87d1b6e>
-  (ef-themes-take-over-modus-themes-mode 1)
-  :bind
-  (("<f5>" . modus-themes-rotate)
-   ("C-<f5>" . modus-themes-select)
-   ("M-<f5>" . modus-themes-load-random))
-  :config
-  ;; All customisations here.
-  (setq modus-themes-mixed-fonts t)
-  (setq modus-themes-italic-constructs t)
+;; (use-package ef-themes
+;;   :ensure t
+;;   :init
+;;   ;; This makes the Modus commands listed below consider only the Ef
+;;   ;; themes.  For an alternative that includes Modus and all
+;;   ;; derivative themes (like Ef), enable the
+;;   ;; `modus-themes-include-derivatives-mode' instead.  The manual of
+;;   ;; the Ef themes has a section that explains all the possibilities:
+;;   ;;
+;;   ;; - Evaluate `(info "(ef-themes) Working with other Modus themes or taking over Modus")'
+;;   ;; - Visit <https://protesilaos.com/emacs/ef-themes#h:6585235a-5219-4f78-9dd5-6a64d87d1b6e>
+;;   (ef-themes-take-over-modus-themes-mode 1)
+;;   :bind
+;;   (("<f5>" . modus-themes-rotate)
+;;    ("C-<f5>" . modus-themes-select)
+;;    ("M-<f5>" . modus-themes-load-random))
+;;   :config
+;;   ;; All customisations here.
+;;   (setq modus-themes-mixed-fonts t)
+;;   (setq modus-themes-italic-constructs t)
 
-  ;; Finally, load your theme of choice (or a random one with
-  ;; `modus-themes-load-random', `modus-themes-load-random-dark',
-  ;; `modus-themes-load-random-light').
-  (modus-themes-load-theme 'ef-dark))
+;;   ;; Finally, load your theme of choice (or a random one with
+;;   ;; `modus-themes-load-random', `modus-themes-load-random-dark',
+;;   ;; `modus-themes-load-random-light').
+;;   (modus-themes-load-theme 'ef-dark))
 
 ;;; disable weird file control toolbar icons
 (tool-bar-mode -1)
