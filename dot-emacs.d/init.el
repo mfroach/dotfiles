@@ -29,8 +29,8 @@
 ;(add-to-list 'package-selected-packages 'ef-themes)
 (add-to-list 'package-selected-packages 'magit)
 (add-to-list 'package-selected-packages 'mood-line)
-(add-to-list 'package-selected-packages 'minions)
-(add-to-list 'package-selected-packages 'doric-themes)
+;(add-to-list 'package-selected-packages 'doric-themes)
+(add-to-list 'package-selected-packages 'sublime-themes)
 (add-to-list 'package-selected-packages 'elpy)
 (add-to-list 'package-selected-packages 'dired-sidebar)
 (add-to-list 'package-selected-packages 'yascroll)
@@ -60,10 +60,6 @@
                             (allow-no-window . t))
                           display-buffer-alist))))
 
-(use-package minions
-  :config
-  (minions-mode))
-
 (use-package dired-sidebar
   :custom
   (dired-sidebar-display-alist '((side . right) (slot . -1)))
@@ -82,18 +78,26 @@
                         :background background
                         :foreground background)))
 
-(use-package doric-themes
-  :ensure
-  :demand
-  :config
-  (setq doric-themes-to-toggle '(doric-light doric-dark)
-        doric-themes-to-rotate doric-themes-collection)
+(load-theme 'junio t)
+(setq font-use-system-font nil)
+(add-to-list 'default-frame-alist '(font . "Iosevka-20"))
+(add-to-list 'default-frame-alist '(internal-border-width . 12))
+(dolist (frame (frame-list))
+  (set-frame-parameter frame 'internal-border-width 24))
+(when (display-graphic-p)
+  (set-frame-font "Iosevka-20" nil t))
 
-  (doric-themes-select 'doric-dark))
+;;(use-package doric-themes
+;;  :ensure
+  ;; :demand
+  ;; :config
+  ;; (setq doric-themes-to-toggle '(doric-light doric-dark)
+        ;; doric-themes-to-rotate doric-themes-collection)
+
+  ;; (doric-themes-select 'doric-dark))
 
 (my-yascroll-match-modeline-background)
-(add-hook 'doric-themes-after-load-theme-hook
-          #'my-yascroll-match-modeline-background)
+(add-hook 'after-load-theme-hook #'my-yascroll-match-modeline-background)
 
 (add-to-list 'load-path (expand-file-name "lisp" user-emacs-directory))
 (require 'my-modeline)
