@@ -1,0 +1,9 @@
+# Local credentials and editor backups
+.aws/
+.env
+.env.*
+*.key
+*.pem
+*.authinfo*
+*.gpg
+*~

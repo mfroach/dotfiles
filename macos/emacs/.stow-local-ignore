@@ -1,0 +1,13 @@
+auto-save-list
+custom.el
+early-init.el
+eln-cache
+history
+elpa
+places.eld
+recentf.eld
+tree-sitter
+transient
+\#.*\# # emacs autosave files
+.+~ # emacs backup files
+\.\#.+ # emacs lock files
