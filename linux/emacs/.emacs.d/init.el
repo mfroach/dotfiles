@@ -12,14 +12,48 @@
                 '((kill-ring-save . "C-S-c")
                   (yank . "C-S-v")))))
 
+(defun my-ewm-brightness (direction)
+  "Adjust the focused monitor by ten percentage points in DIRECTION."
+  (let* ((output (ewm--frame-output (ewm--focused-frame)))
+         (model (pcase output
+                  ("HDMI-A-1" "ASUS VG27V")
+                  ("DP-1" "S200HQL")
+                  (_ (user-error "Unknown monitor %s" output))))
+         (name (concat "brightness-" output)))
+    ;; Holding the key can repeat faster than a monitor responds.
+    (unless (get-process name)
+      (make-process
+       :name name
+       :command (list "ddcutil" "--model" model "setvcp" "10" direction "10")
+       :noquery t
+       :sentinel (lambda (process _event)
+                   (unless (zerop (process-exit-status process))
+                     (message "Brightness adjustment failed for %s"
+                              (process-name process))))))))
+
+(defun my-ewm-brightness-up ()
+  (interactive)
+  (my-ewm-brightness "+"))
+
+(defun my-ewm-brightness-down ()
+  (interactive)
+  (my-ewm-brightness "-"))
+
 (use-package ewm
   :demand t
   :load-path "~/src/ewm/lisp"
   :custom
   (ewm-output-config '(("DP-1" :width 1920 :height 1080)))
   :config
-  (define-keymap :keymap ewm-mode-map
-    "s-d" #'consult-buffer)
+  (keymap-set ewm-mode-map "s-d" #'consult-buffer)
+  (keymap-set ewm-mode-map "<MonBrightnessUp>"
+              (ewm-key #'my-ewm-brightness-up :fullscreen :repeat))
+  (keymap-set ewm-mode-map "<MonBrightnessDown>"
+              (ewm-key #'my-ewm-brightness-down :fullscreen :repeat))
+  (keymap-set ewm-mode-map "s-<f5>"
+              (ewm-key #'my-ewm-brightness-down :fullscreen :repeat))
+  (keymap-set ewm-mode-map "s-<f6>"
+              (ewm-key #'my-ewm-brightness-up :fullscreen :repeat))
   (add-hook 'ewm-update-app-hook #'my-ewm-ghostty-clipboard)
   (ewm-start-module))
 
@@ -96,6 +130,17 @@
 (keymap-set ewm-mode-map "s-i" #'my-tray)
 (when (dbus-ignore-errors (dbus-ping :session dbus-service-dbus 500))
   (my-tray-start))
+
+(defun my-ewm-start-opensnitch ()
+  "Start the OpenSnitch UI once for the EWM session."
+  (when (and (bound-and-true-p ewm-mode)
+             (executable-find "opensnitch-ui")
+             (not (get-process "opensnitch-ui"))
+             (not (zerop (call-process "pgrep" nil nil nil
+                                       "-u" (user-login-name) "-x" "opensnitch-ui"))))
+    (make-process :name "opensnitch-ui" :command '("opensnitch-ui") :noquery t)))
+
+(add-hook 'emacs-startup-hook #'my-ewm-start-opensnitch 90)
 
 (tool-bar-mode -1)
 
