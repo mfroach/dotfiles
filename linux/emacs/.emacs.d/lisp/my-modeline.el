@@ -32,5 +32,16 @@
                 (mode-line-process ("  " mode-line-process))
                 " "))
 
+(require 'face-remap)
+
+(defun my-modeline-small-minibuffer-font ()
+  "Use a slightly smaller font for minibuffer prompts and echo messages."
+  (face-remap-set-base 'default :height 0.9))
+
+(add-hook 'minibuffer-setup-hook #'my-modeline-small-minibuffer-font)
+(dolist (name '(" *Echo Area 0*" " *Echo Area 1*"))
+  (with-current-buffer (get-buffer-create name)
+    (my-modeline-small-minibuffer-font)))
+
 (provide 'my-modeline)
 ;;; my-modeline.el ends here
