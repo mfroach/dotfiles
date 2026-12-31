@@ -4,7 +4,7 @@
   "Match the mode line border to the current theme."
   (dolist (face '(mode-line mode-line-active mode-line-inactive))
     (set-face-attribute face nil
-                        :height (if (eq face 'mode-line) 1.0 0.9)
+                        :height (if (eq face 'mode-line) 1.0 0.8)
                         :box `(:line-width 6
                                :color ,(face-background face nil t))))
   (set-face-attribute 'mode-line-buffer-id nil :weight 'bold))

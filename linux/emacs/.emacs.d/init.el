@@ -5,12 +5,24 @@
            (file-exists-p custom-file))
   (load custom-file nil :nomessage))
 
-(defun my-ewm-ghostty-clipboard ()
-  "Use Ghostty's terminal shortcuts for Super+C and Super+V."
-  (when (equal ewm-surface-app "com.mitchellh.ghostty")
-    (setq-local ewm-surface-emulate-keys
-                '((kill-ring-save . "C-S-c")
-                  (yank . "C-S-v")))))
+(defun my-ewm-paste ()
+  "Insert Wayland clipboard text without adding it to the kill ring."
+  (interactive "*")
+  (insert
+   (with-temp-buffer
+     (let ((coding-system-for-read 'utf-8-unix))
+       (unless (eq 0 (call-process "wl-paste" nil '(t nil) nil
+                                   "--no-newline" "--type" "text"))
+         (user-error "No clipboard text available")))
+     (buffer-string))))
+
+(defun my-ewm-clipboard-keys ()
+  "Translate Super+C and Super+V directly in the focused Wayland client."
+  (setq-local ewm-surface-emulate-keys
+              (if (equal ewm-surface-app "com.mitchellh.ghostty")
+                  '(("s-c" . "C-S-c") ("s-v" . "C-S-v")
+                    (kill-ring-save . "C-S-c") (yank . "C-S-v"))
+                '(("s-c" . "C-c") ("s-v" . "C-v")))))
 
 (defun my-ewm-brightness (direction)
   "Adjust the focused monitor by ten percentage points in DIRECTION."
@@ -45,7 +57,11 @@
   :custom
   (ewm-output-config '(("DP-1" :width 1920 :height 1080)))
   :config
+  ;; EWM receives text without source metadata, including password manager copies.
+  (advice-add 'ewm--handle-selection-changed :override #'ignore)
+  (keymap-set ewm-mode-map "s-v" #'my-ewm-paste)
   (keymap-set ewm-mode-map "s-d" #'consult-buffer)
+  (keymap-set ewm-mode-map "s-x" #'ewm-launch-app)
   (keymap-set ewm-mode-map "<MonBrightnessUp>"
               (ewm-key #'my-ewm-brightness-up :fullscreen :repeat))
   (keymap-set ewm-mode-map "<MonBrightnessDown>"
@@ -54,7 +70,7 @@
               (ewm-key #'my-ewm-brightness-down :fullscreen :repeat))
   (keymap-set ewm-mode-map "s-<f6>"
               (ewm-key #'my-ewm-brightness-up :fullscreen :repeat))
-  (add-hook 'ewm-update-app-hook #'my-ewm-ghostty-clipboard)
+  (add-hook 'ewm-update-app-hook #'my-ewm-clipboard-keys)
   (ewm-start-module))
 
 (load "~/.config/crafted-emacs/modules/crafted-init-config")
@@ -108,12 +124,12 @@
               ("C-c C-e" . markdown-do)))
 
 (setq font-use-system-font nil)
-(add-to-list 'default-frame-alist '(font . "Iosevka-16"))
+(add-to-list 'default-frame-alist '(font . "Iosevka-15"))
 (add-to-list 'default-frame-alist '(internal-border-width . 0))
 (dolist (frame (frame-list))
   (set-frame-parameter frame 'internal-border-width 0))
 (when (display-graphic-p)
-  (set-frame-font "Iosevka-16" nil t))
+  (set-frame-font "Iosevka-15" nil t))
 
 (use-package doric-themes
   :ensure
@@ -130,17 +146,6 @@
 (keymap-set ewm-mode-map "s-i" #'my-tray)
 (when (dbus-ignore-errors (dbus-ping :session dbus-service-dbus 500))
   (my-tray-start))
-
-(defun my-ewm-start-opensnitch ()
-  "Start the OpenSnitch UI once for the EWM session."
-  (when (and (bound-and-true-p ewm-mode)
-             (executable-find "opensnitch-ui")
-             (not (get-process "opensnitch-ui"))
-             (not (zerop (call-process "pgrep" nil nil nil
-                                       "-u" (user-login-name) "-x" "opensnitch-ui"))))
-    (make-process :name "opensnitch-ui" :command '("opensnitch-ui") :noquery t)))
-
-(add-hook 'emacs-startup-hook #'my-ewm-start-opensnitch 90)
 
 (tool-bar-mode -1)
 
